@@ -1,0 +1,1106 @@
+html_code_v2 = """<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2chan — Tableros Anónimos y Temas Populares</title>
+  <style>
+    :root {
+      --bg-page: #f7f4eb;
+      --bg-panel: #fffdf8;
+      --bg-header: #efe7d2;
+      --bg-box: #e9dec2;
+      --border: #cbbd99;
+      --border-strong: #9e3b24;
+      --text: #231f1b;
+      --muted: #665d52;
+      --brand: #9e3b24;
+      --link: #0f4c81;
+      --link-hover: #9e3b24;
+      --greentext: #2b6e34;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text);
+      font-family: "Arial", "Helvetica Neue", Helvetica, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--link-hover);
+      text-decoration: underline;
+    }
+
+    .top-strip {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 4px 10px;
+      font-size: 11px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .top-boards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .top-boards a {
+      font-weight: 700;
+      padding: 1px 4px;
+    }
+
+    .page-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 14px 12px 32px;
+    }
+
+    .logo-header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .logo-lockup {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #b84326, #7a2614);
+      border: 2px solid #591a0d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .logo-wordmark {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      color: var(--brand);
+      line-height: 1;
+    }
+
+    .logo-tagline {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .info-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--border-strong);
+      margin-bottom: 12px;
+    }
+
+    .info-box-head {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 10px;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .close-btn {
+      width: 16px;
+      height: 16px;
+      line-height: 14px;
+      text-align: center;
+      background: var(--brand);
+      color: #ffffff;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .info-box-body {
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .rules-line {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin: 10px 0 14px;
+    }
+
+    .boards-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .boards-table th {
+      background: var(--bg-header);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      text-align: left;
+      font-size: 12px;
+      color: var(--brand);
+    }
+
+    .boards-table td {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      vertical-align: top;
+      font-size: 11px;
+    }
+
+    .board-item {
+      display: block;
+      padding: 1px 0;
+    }
+
+    .nsfw-tag {
+      color: var(--brand);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .popular-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .popular-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: center;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .popular-thumb {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: block;
+      margin-bottom: 6px;
+      background: var(--bg-box);
+    }
+
+    .popular-cat {
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 3px;
+      font-size: 11px;
+    }
+
+    .popular-title {
+      font-weight: 700;
+      color: var(--link);
+      margin-bottom: 3px;
+      cursor: pointer;
+    }
+
+    .popular-snippet {
+      color: var(--muted);
+      font-size: 11px;
+      word-break: break-word;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-around;
+      gap: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      background: var(--bg-panel);
+    }
+
+    .stats-bar span b {
+      color: var(--brand);
+    }
+
+    .nav-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 12px 0 8px;
+    }
+
+    .pill-link {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-link:hover {
+      background: var(--bg-header);
+    }
+
+    .board-view-bar {
+      background: var(--bg-header);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .post-form {
+      max-width: 540px;
+      margin: 0 auto 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 10px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .form-lbl {
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .form-inp, .form-txt {
+      width: 100%;
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 7px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    .form-txt {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    .btn-action {
+      background: var(--brand);
+      color: #ffffff;
+      border: 1px solid #692313;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-action:hover {
+      background: #7e2d1a;
+    }
+
+    .btn-sec {
+      background: var(--bg-box);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .thread-block {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+    }
+
+    .op-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .op-img {
+      max-width: 190px;
+      max-height: 190px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: block;
+    }
+
+    .op-img.zoomed {
+      max-width: 520px;
+      max-height: 520px;
+    }
+
+    .reply-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      margin: 6px 0 6px 24px;
+      display: inline-block;
+      max-width: 880px;
+    }
+
+    .post-meta {
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .post-subj {
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    .post-name {
+      color: var(--greentext);
+      font-weight: 700;
+    }
+
+    .post-no {
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .post-no:hover {
+      color: var(--brand);
+    }
+
+    .greentext {
+      color: var(--greentext);
+    }
+
+    .quote-link {
+      color: var(--brand);
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 760px) {
+      .boards-table {
+        display: block;
+        overflow-x: auto;
+      }
+      .popular-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .op-row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-strip">
+    <div class="top-boards" id="topBoardLinks"></div>
+    <div>
+      <a href="#portal" onclick="goHome(); return false;">Portada</a> ·
+      <a href="#search" onclick="toggleSearchBar(); return false;">Buscar</a> ·
+      <a href="#reset" onclick="resetState(); return false;">Reiniciar</a>
+    </div>
+  </div>
+
+  <div class="page-wrap" id="portal">
+    <header class="logo-header">
+      <div class="logo-lockup" onclick="goHome()">
+        <div class="logo-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M5 6.5C5 5.67 5.67 5 6.5 5H17.5C18.33 5 19 5.67 19 6.5V14.5C19 15.33 18.33 16 17.5 16H10.5L6.5 19.5V16H6.5C5.67 16 5 15.33 5 14.5V6.5Z" fill="#fffdf8"/>
+            <circle cx="9.5" cy="10.5" r="1.4" fill="#9e3b24"/>
+            <circle cx="14.5" cy="10.5" r="1.4" fill="#9e3b24"/>
+          </svg>
+        </div>
+        <span class="logo-wordmark">2chan</span>
+      </div>
+      <div class="logo-tagline">Publicación 100% anónima · Sin restricciones de tema · Cualquier contenido libre</div>
+    </header>
+
+    <div id="searchBarBox" class="info-box" style="display:none;">
+      <div class="info-box-head">
+        <span>Buscar en tableros e hilos</span>
+        <button class="close-btn" onclick="toggleSearchBar()">×</button>
+      </div>
+      <div class="info-box-body" style="display:flex; gap:8px;">
+        <input type="text" id="globalSearchInput" class="form-inp" placeholder="Buscar palabra, título, enlace o Nº de publicación..." oninput="renderCurrentView()" />
+        <button class="btn-sec" onclick="document.getElementById('globalSearchInput').value=''; renderCurrentView();">Limpiar</button>
+      </div>
+    </div>
+
+    <div id="homeSections">
+      <section class="info-box" id="aboutBox">
+        <div class="info-box-head">
+          <span>¿Qué es 2chan?</span>
+          <button class="close-btn" title="Cerrar" onclick="document.getElementById('aboutBox').style.display='none'">×</button>
+        </div>
+        <div class="info-box-body">
+          2chan es un tablón anónimo donde los usuarios participan siempre como <strong>Anonymous</strong> y pueden publicar cualquier cosa: textos, enlaces, imágenes, código, debates o cualquier tema sin cuentas ni bloqueos automáticos.
+        </div>
+      </section>
+
+      <div class="rules-line">
+        Modo anónimo activado · Sin censura de temas ni filtros de publicación · Haz clic en un tablero o tema popular
+      </div>
+
+      <section class="info-box">
+        <div class="info-box-head">
+          <span>Tableros</span>
+          <span style="font-size:11px; font-weight:400; color:var(--muted);">Elige cualquier categoría</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="boards-table" id="boardsMatrixTable"></table>
+        </div>
+      </section>
+
+      <section class="info-box">
+        <div class="info-box-head">
+          <span>Temas populares</span>
+          <span style="font-size:11px; font-weight:400; color:var(--muted);">opciones ▼</span>
+        </div>
+        <div class="popular-grid" id="popularThreadsGrid"></div>
+      </section>
+
+      <section class="info-box">
+        <div class="info-box-head">
+          <span>Estadísticas</span>
+          <span style="font-size:11px; font-weight:400; color:var(--muted);">En vivo</span>
+        </div>
+        <div class="stats-bar" id="statsBar"></div>
+      </section>
+
+      <div class="nav-pills-row">
+        <a class="pill-link" href="#portal" onclick="goHome(); return false;">Hogar</a>
+        <a class="pill-link" href="#search" onclick="toggleSearchBar(); return false;">Noticias</a>
+        <a class="pill-link" href="#search" onclick="toggleSearchBar(); return false;">Blog</a>
+        <a class="pill-link" href="#aboutBox" onclick="document.getElementById('aboutBox').style.display='block'; return false;">Preguntas frecuentes</a>
+        <a class="pill-link" href="#aboutBox" onclick="document.getElementById('aboutBox').style.display='block'; return false;">Normas</a>
+        <a class="pill-link" href="#search" onclick="toggleSearchBar(); return false;">Soporte 2chan</a>
+        <a class="pill-link" href="#search" onclick="toggleSearchBar(); return false;">Anunciar</a>
+        <a class="pill-link" href="#search" onclick="toggleSearchBar(); return false;">Prensa</a>
+      </div>
+
+      <div style="text-align:center; margin-top:6px;">
+        <button class="btn-sec" onclick="toggleLangHint()">日本語 / Español</button>
+      </div>
+    </div>
+
+    <div id="boardSection" style="display:none;">
+      <div class="board-view-bar">
+        <div>
+          <strong id="activeBoardTitle" style="font-size:15px; color:var(--brand);"></strong>
+          <span id="activeBoardDesc" style="font-size:12px; color:var(--muted); margin-left:6px;"></span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span id="threadFilterBadge" style="display:none; font-size:11px; font-weight:700; align-self:center;"></span>
+          <button class="btn-sec" id="backToBoardBtn" style="display:none;" onclick="openThread(null)">Todos los hilos</button>
+          <button class="btn-sec" onclick="goHome()">← Volver a Tableros</button>
+        </div>
+      </div>
+
+      <form class="post-form" id="createPostForm" onsubmit="submitPost(event)">
+        <div class="form-row">
+          <span class="form-lbl">Nombre</span>
+          <input type="text" id="postAuthor" class="form-inp" value="Anonymous" readonly />
+        </div>
+        <div class="form-row" id="postSubjectRow">
+          <span class="form-lbl">Asunto</span>
+          <input type="text" id="postSubject" class="form-inp" placeholder="Asunto libre (opcional)" maxlength="90" />
+        </div>
+        <div class="form-row">
+          <span class="form-lbl">Comentario</span>
+          <textarea id="postComment" class="form-txt" placeholder="Publica cualquier cosa de forma anónima... Usa > para texto verde o >>101 para citar" required></textarea>
+        </div>
+        <div class="form-row">
+          <span class="form-lbl">Archivo</span>
+          <input type="file" id="postImage" class="form-inp" accept="image/*" />
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <span id="formHint" style="font-size:11px; color:var(--muted);">Publicando como Anonymous</span>
+          <button type="submit" class="btn-action" id="formSubmitBtn">Publicar Hilo</button>
+        </div>
+      </form>
+
+      <div id="threadsContainer"></div>
+    </div>
+
+    <footer class="footer-note">
+      <div>
+        <a href="#portal" onclick="goHome(); return false;">Acerca de</a> ·
+        <a href="#search" onclick="toggleSearchBar(); return false;">Comentarios</a> ·
+        <a href="#portal" onclick="goHome(); return false;">Información legal</a> ·
+        <a href="#search" onclick="toggleSearchBar(); return false;">Contacto</a>
+      </div>
+      <div style="margin-top:6px;">
+        Copyright © 2026 2chan · Comunidad 100% anónima · Todos los derechos reservados.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      {
+        title: "Cultura japonesa",
+        boards: [
+          { code: "a", label: "Anime y manga" },
+          { code: "c", label: "Anime/Lindo" },
+          { code: "w", label: "Anime/Fondos de pantalla" },
+          { code: "m", label: "Mecha" },
+          { code: "cos", label: "Cosplay y EGL" },
+          { code: "vt", label: "YouTubers virtuales" }
+        ]
+      },
+      {
+        title: "Intereses",
+        boards: [
+          { code: "co", label: "Cómics y dibujos animados" },
+          { code: "g", label: "Tecnología" },
+          { code: "tv", label: "Televisión y cine" },
+          { code: "k", label: "Armas y equipo" },
+          { code: "o", label: "Auto" },
+          { code: "sp", label: "Deportes" },
+          { code: "vg", label: "Videojuegos" }
+        ]
+      },
+      {
+        title: "Creativo",
+        boards: [
+          { code: "ic", label: "Ilustración y crítica" },
+          { code: "mu", label: "Música" },
+          { code: "p", label: "Fotografía" },
+          { code: "ck", label: "Cocina" },
+          { code: "lit", label: "Literatura" },
+          { code: "3", label: "3DCG" },
+          { code: "gd", label: "Diseño gráfico" }
+        ]
+      },
+      {
+        title: "Otro",
+        boards: [
+          { code: "biz", label: "Negocios y finanzas" },
+          { code: "trv", label: "Viajar" },
+          { code: "x", label: "Paranormal" },
+          { code: "news", label: "Noticias actuales" },
+          { code: "wsr", label: "Solicitudes de worksafe" },
+          { code: "lgbt", label: "LGBT" }
+        ]
+      },
+      {
+        title: "Varios",
+        boards: [
+          { code: "b", label: "Aleatorio", nsfw: true },
+          { code: "r9k", label: "ROBOT9001", nsfw: true },
+          { code: "pol", label: "Políticamente incorrecto", nsfw: true },
+          { code: "int", label: "Internacional/Aleatorio", nsfw: true },
+          { code: "s4s", label: "Mierda que dice 2chan", nsfw: true }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "twochan_anon_full_v1";
+
+    function defaultState() {
+      return {
+        currentView: "home",
+        currentBoard: "b",
+        activeThreadId: null,
+        nextNo: 589082115,
+        totalPostsCounter: 5341147818,
+        currentUsersCounter: 227859,
+        activeStorageGB: 974,
+        threads: [
+          {
+            id: "th_vt",
+            board: "vt",
+            no: 116431572,
+            author: "Anonymous",
+            subject: "/vt/ - YouTubers virtuales",
+            comment: "Hyakuto Kyoko General · Hilo anterior >>116431572\nhttps://www.youtube.com/@HyakutoKyoko\nhttps://x.com/hyakuto_kyoko",
+            image: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80",
+            ts: Date.now() - 1800000,
+            bump: Date.now() - 120000,
+            replies: [
+              { id: "rp_vt1", no: 116431573, author: "Anonymous", comment: ">>116431572\n>ver directo de tarde\nBuen hilo general.", image: "", ts: Date.now() - 120000 }
+            ]
+          },
+          {
+            id: "th_vg",
+            board: "vg",
+            no: 3078209,
+            author: "Anonymous",
+            subject: "Juegos de video · ARC Raiders General",
+            comment: "https://youtu.be/o5F5rKW1O88\nARC Raiders General · Hilo anterior >>3078209 · Noticias y actualizaciones",
+            image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=600&q=80",
+            ts: Date.now() - 2400000,
+            bump: Date.now() - 240000,
+            replies: [
+              { id: "rp_vg1", no: 3078210, author: "Anonymous", comment: ">>3078209\nSe ve muy bien ese gameplay.", image: "", ts: Date.now() - 240000 }
+            ]
+          },
+          {
+            id: "th_touhou",
+            board: "vg",
+            no: 589082114,
+            author: "Anonymous",
+            subject: "/2hugi/ - Touhou General #552",
+            comment: "Incidente anterior >>589082114\nEmborrachándose en Old Hell Edition · Próximos lanzamientos recientes...",
+            image: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=600&q=80",
+            ts: Date.now() - 3600000,
+            bump: Date.now() - 360000,
+            replies: [
+              { id: "rp_th1", no: 589082115, author: "Anonymous", comment: ">>589082114\n>tocar música de fondo\nClásico hilo de Touhou.", image: "", ts: Date.now() - 360000 }
+            ]
+          },
+          {
+            id: "th_tv",
+            board: "tv",
+            no: 9012441,
+            author: "Anonymous",
+            subject: "Televisión y cine",
+            comment: "https://nerdist.com/article/kevin-feige-doctor-doom-always-meant-to-replace-kang-avengers-doomsday-m...",
+            image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=80",
+            ts: Date.now() - 4200000,
+            bump: Date.now() - 480000,
+            replies: []
+          },
+          {
+            id: "th_ttg",
+            board: "vg",
+            no: 441092,
+            author: "Anonymous",
+            subject: "Juegos tradicionales",
+            comment: "¿Qué es /awp/? Un hilo para hablar sobre miniaturas y juegos que quedan en el olvido, o sobre personas.",
+            image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80",
+            ts: Date.now() - 5000000,
+            bump: Date.now() - 600000,
+            replies: []
+          },
+          {
+            id: "th_mp",
+            board: "vg",
+            no: 882190,
+            author: "Anonymous",
+            subject: "Videojuegos/Multijugador",
+            comment: "https://arcraiders.com/news",
+            image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80",
+            ts: Date.now() - 5400000,
+            bump: Date.now() - 720000,
+            replies: []
+          },
+          {
+            id: "th_tech",
+            board: "g",
+            no: 774120,
+            author: "Anonymous",
+            subject: "Tecnología · /vcg/ - Vibe-Coding General",
+            comment: "Un general para vibe coding, agentic engineering, code agents y deploy code con LLMs. ¿Qué estáis construyendo?",
+            image: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=600&q=80",
+            ts: Date.now() - 6000000,
+            bump: Date.now() - 840000,
+            replies: []
+          },
+          {
+            id: "th_co",
+            board: "co",
+            no: 663109,
+            author: "Anonymous",
+            subject: "Cómics y dibujos animados",
+            comment: "Helluva Boss · Edición de Acción de Gracias · Hilo de debate abierto para cualquiera.",
+            image: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80",
+            ts: Date.now() - 6600000,
+            bump: Date.now() - 900000,
+            replies: []
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const data = JSON.parse(raw);
+        return data && Array.isArray(data.threads) ? data : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetState() {
+      state = defaultState();
+      saveState();
+      renderCurrentView();
+    }
+
+    function toggleLangHint() {
+      alert("2chan — Modo anónimo y publicación libre activo.");
+    }
+
+    function getAllBoards() {
+      return CATEGORIES.flatMap((c) => c.boards);
+    }
+
+    function findBoard(code) {
+      return getAllBoards().find((b) => b.code === code) || { code, label: "Tablero" };
+    }
+
+    function goHome() {
+      state.currentView = "home";
+      state.activeThreadId = null;
+      saveState();
+      renderCurrentView();
+    }
+
+    function openBoard(code) {
+      state.currentView = "board";
+      state.currentBoard = code;
+      state.activeThreadId = null;
+      saveState();
+      renderCurrentView();
+    }
+
+    function openThread(threadId) {
+      const th = state.threads.find((t) => t.id === threadId);
+      if (th) state.currentBoard = th.board;
+      state.currentView = "board";
+      state.activeThreadId = threadId;
+      saveState();
+      renderCurrentView();
+    }
+
+    function toggleSearchBar() {
+      const box = document.getElementById("searchBarBox");
+      const show = box.style.display === "none";
+      box.style.display = show ? "block" : "none";
+      if (show) document.getElementById("globalSearchInput").focus();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatBody(text) {
+      return escapeHtml(text)
+        .split("\n")
+        .map((line) => {
+          const linked = line
+            .replace(/(https?:\/\/[^\s<]+)/g, (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`)
+            .replace(/&gt;&gt;(\d+)/g, (_, num) => `<span class="quote-link" onclick="quoteNumber(${num})">&gt;&gt;${num}</span>`);
+          if (line.startsWith("&gt;") && !line.startsWith("&gt;&gt;")) {
+            return `<span class="greentext">${linked}</span>`;
+          }
+          return linked;
+        })
+        .join("\n");
+    }
+
+    function quoteNumber(num) {
+      const ta = document.getElementById("postComment");
+      const sep = ta.value && !ta.value.endsWith("\n") ? "\n" : "";
+      ta.value = `${ta.value}${sep}>>${num}\n`;
+      ta.focus();
+    }
+
+    function formatTs(ts) {
+      const d = new Date(ts);
+      const p = (n) => String(n).padStart(2, "0");
+      return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${String(d.getFullYear()).slice(-2)} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function readFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitPost(e) {
+      e.preventDefault();
+      const author = "Anonymous";
+      const subject = document.getElementById("postSubject").value.trim();
+      const comment = document.getElementById("postComment").value.trim();
+      const fileEl = document.getElementById("postImage");
+      if (!comment) return;
+
+      let imgData = "";
+      if (fileEl.files && fileEl.files[0]) {
+        imgData = await readFile(fileEl.files[0]);
+      }
+
+      const now = Date.now();
+      const no = state.nextNo++;
+      state.totalPostsCounter++;
+
+      if (state.activeThreadId) {
+        const th = state.threads.find((t) => t.id === state.activeThreadId);
+        if (th) {
+          th.replies.push({ id: "r" + now + no, no, author, comment, image: imgData, ts: now });
+          th.bump = now;
+        }
+      } else {
+        state.threads.unshift({
+          id: "t" + now + no,
+          board: state.currentBoard,
+          no,
+          author,
+          subject,
+          comment,
+          image: imgData,
+          ts: now,
+          bump: now,
+          replies: []
+        });
+      }
+
+      saveState();
+      document.getElementById("postSubject").value = "";
+      document.getElementById("postComment").value = "";
+      fileEl.value = "";
+      renderCurrentView();
+    }
+
+    function renderTopBar() {
+      document.getElementById("topBoardLinks").innerHTML = getAllBoards()
+        .map((b) => `<a href="#${b.code}" onclick="openBoard('${b.code}'); return false;">/${b.code}/</a>`)
+        .join("");
+    }
+
+    function renderBoardsMatrix() {
+      const headers = CATEGORIES.map((c) => `<th>${escapeHtml(c.title)}</th>`).join("");
+      const cells = CATEGORIES.map((c) => {
+        const items = c.boards
+          .map((b) => {
+            const nsfw = b.nsfw ? ` <span class="nsfw-tag">[No apto para menores]</span>` : "";
+            return `<a class="board-item" href="#${b.code}" onclick="openBoard('${b.code}'); return false;">${escapeHtml(b.label)}${nsfw}</a>`;
+          })
+          .join("");
+        return `<td>${items}</td>`;
+      }).join("");
+
+      document.getElementById("boardsMatrixTable").innerHTML = `
+        <thead><tr>${headers}</tr></thead>
+        <tbody><tr>${cells}</tr></tbody>
+      `;
+    }
+
+    function renderPopularThreads() {
+      const q = document.getElementById("globalSearchInput").value.trim().toLowerCase();
+      let pool = [...state.threads];
+      if (q) {
+        pool = pool.filter(
+          (t) =>
+            (t.subject && t.subject.toLowerCase().includes(q)) ||
+            t.comment.toLowerCase().includes(q) ||
+            String(t.no).includes(q)
+        );
+      }
+      pool.sort((a, b) => b.replies.length - a.replies.length || b.bump - a.bump);
+
+      document.getElementById("popularThreadsGrid").innerHTML = pool
+        .slice(0, 8)
+        .map((t) => {
+          const b = findBoard(t.board);
+          const thumb = t.image
+            ? `<img src="${t.image}" alt="" class="popular-thumb" onclick="openThread('${t.id}')" />`
+            : `<div class="popular-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--muted);" onclick="openThread('${t.id}')">/${t.board}/</div>`;
+          return `
+            <div class="popular-card">
+              <div>
+                ${thumb}
+                <div class="popular-cat">${escapeHtml(b.label)} (/${t.board}/)</div>
+                <div class="popular-title" onclick="openThread('${t.id}')">${escapeHtml(t.subject || "Hilo anónimo #" + t.no)}</div>
+                <div class="popular-snippet">${escapeHtml(t.comment.slice(0, 110))}${t.comment.length > 110 ? "..." : ""}</div>
+              </div>
+              <div style="margin-top:6px; font-size:10px; color:var(--muted);">Respuestas: <b>${t.replies.length}</b></div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderStatsBar() {
+      document.getElementById("statsBar").innerHTML = `
+        <span>Total de publicaciones: <b>${Number(state.totalPostsCounter).toLocaleString("es-ES")}</b></span>
+        <span>Usuarios actuales: <b>${Number(state.currentUsersCounter).toLocaleString("es-ES")}</b></span>
+        <span>Contenido activo: <b>${state.activeStorageGB} GB</b></span>
+      `;
+    }
+
+    function renderBoardView() {
+      const b = findBoard(state.currentBoard);
+      document.getElementById("activeBoardTitle").textContent = `/${b.code}/ — ${b.label}`;
+      document.getElementById("activeBoardDesc").textContent = "Publicación anónima abierta";
+
+      const isSingle = Boolean(state.activeThreadId);
+      document.getElementById("postSubjectRow").style.display = isSingle ? "none" : "grid";
+      document.getElementById("formSubmitBtn").textContent = isSingle ? "Responder" : "Publicar Hilo";
+      document.getElementById("formHint").textContent = isSingle
+        ? "Respondiendo como Anonymous"
+        : `Creando hilo como Anonymous en /${b.code}/`;
+      document.getElementById("backToBoardBtn").style.display = isSingle ? "inline-block" : "none";
+
+      const badge = document.getElementById("threadFilterBadge");
+      if (isSingle) {
+        const active = state.threads.find((t) => t.id === state.activeThreadId);
+        badge.style.display = "inline-block";
+        badge.textContent = `Hilo Nº${active ? active.no : ""}`;
+      } else {
+        badge.style.display = "none";
+      }
+
+      const q = document.getElementById("globalSearchInput").value.trim().toLowerCase();
+      let list = state.threads.filter((t) => t.board === state.currentBoard);
+      if (isSingle) list = list.filter((t) => t.id === state.activeThreadId);
+      if (q) {
+        list = list.filter(
+          (t) =>
+            (t.subject && t.subject.toLowerCase().includes(q)) ||
+            t.comment.toLowerCase().includes(q) ||
+            t.replies.some((r) => r.comment.toLowerCase().includes(q))
+        );
+      }
+      list.sort((a, bItem) => bItem.bump - aItem.bump);
+
+      document.getElementById("threadsContainer").innerHTML = list.length
+        ? list
+            .map((t) => {
+              const opImg = t.image
+                ? `<img src="${t.image}" alt="" class="op-img" onclick="this.classList.toggle('zoomed')" />`
+                : "";
+              const repliesHtml = t.replies
+                .map((r) => {
+                  const rImg = r.image
+                    ? `<img src="${r.image}" alt="" class="op-img" style="margin-bottom:6px;" onclick="this.classList.toggle('zoomed')" />`
+                    : "";
+                  return `
+                    <div class="reply-box">
+                      <div class="post-meta">
+                        <span class="post-name">${escapeHtml(r.author)}</span>
+                        <span>${formatTs(r.ts)}</span>
+                        <span class="post-no" onclick="quoteNumber(${r.no})">Nº${r.no}</span>
+                      </div>
+                      ${rImg}
+                      <div>${formatBody(r.comment)}</div>
+                    </div>
+                  `;
+                })
+                .join("");
+
+              const openBtn = !isSingle
+                ? `<button class="btn-sec" onclick="openThread('${t.id}')">Abrir hilo (${t.replies.length})</button>`
+                : "";
+
+              return `
+                <article class="thread-block">
+                  <div class="op-row">
+                    ${opImg}
+                    <div style="flex:1; min-width:0;">
+                      <div class="post-meta">
+                        ${t.subject ? `<span class="post-subj">${escapeHtml(t.subject)}</span>` : ""}
+                        <span class="post-name">${escapeHtml(t.author)}</span>
+                        <span>${formatTs(t.ts)}</span>
+                        <span class="post-no" onclick="quoteNumber(${t.no})">Nº${t.no}</span>
+                      </div>
+                      <div>${formatBody(t.comment)}</div>
+                      <div style="margin-top:8px; display:flex; align-items:center; gap:8px; font-size:11px; color:var(--muted);">
+                        <span>Respuestas: <b>${t.replies.length}</b></span>
+                        ${openBtn}
+                      </div>
+                    </div>
+                  </div>
+                  <div>${repliesHtml}</div>
+                </article>
+              `;
+            })
+            .join("")
+        : `<div class="info-box"><div class="info-box-body">No hay hilos en este tablero todavía. ¡Publica el primero arriba como Anonymous!</div></div>`;
+    }
+
+    function renderCurrentView() {
+      const isHome = state.currentView === "home";
+      document.getElementById("homeSections").style.display = isHome ? "block" : "none";
+      document.getElementById("boardSection").style.display = isHome ? "none" : "block";
+      renderTopBar();
+      if (isHome) {
+        renderBoardsMatrix();
+        renderPopularThreads();
+        renderStatsBar();
+      } else {
+        renderBoardView();
+      }
+    }
+
+    renderCurrentView();
+  </script>
+</body>
+</html>
+"""
+
+with open("2chan-anonimo.html", "w", encoding="utf-8") as f:
+    f.write(html_code_v2.strip())
+
+print("Saved 2chan-anonimo.html successfully")
